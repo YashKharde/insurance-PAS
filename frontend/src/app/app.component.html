@@ -1,0 +1,80 @@
+@if (session.current(); as user) {
+  <aside class="sidebar">
+    <a class="brand" routerLink="/policies"
+      ><span class="mark">H</span
+      ><span>Harbor Mutual<small>COMMERCIAL LINES</small></span></a
+    >
+    <p class="nav-label">WORKSPACE</p>
+    <nav>
+      <a routerLink="/policies" routerLinkActive="active">Policy workbench</a>
+      <a routerLink="/endorsements" routerLinkActive="active">Endorsements</a>
+      <a routerLink="/documents" routerLinkActive="active">Documents</a>
+      <a routerLink="/audit" routerLinkActive="active">Audit trail</a>
+      <a routerLink="/guide" routerLinkActive="active">Project guide</a>
+      <a routerLink="/backlog" routerLinkActive="active">Sprint backlog</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <b>TRAINING ENVIRONMENT</b>
+      <p>Angular · Spring Boot · H2<br />Saved in your local database.</p>
+    </div>
+  </aside>
+  <div class="shell">
+    <header>
+      <span>Commercial lines / <b>Policy operations</b></span>
+      <div class="actions">
+        <span>{{ user.username }} · {{ user.role }}</span
+        ><button (click)="signOut()">Sign out</button>
+      </div>
+    </header>
+    <main><router-outlet /></main>
+    <footer>
+      Fictional insurance data · Business date: {{ user.businessDate }} · Local
+      training only
+    </footer>
+  </div>
+} @else {
+  <main class="login-layout">
+    <div class="login-intro">
+      <span class="mark">H</span>
+      <p class="eyebrow">HARBOR MUTUAL / ENGINEERING LAB</p>
+      <h1>Learn the work.<br />Then ship a change.</h1>
+      <p>
+        Explore a commercial insurance workflow built with Angular, Spring Boot
+        and a real local database.
+      </p>
+      <div class="note">
+        Start as an underwriter. Open Cedar & Stone Bakery, create an
+        endorsement, rate it and issue it.
+      </div>
+    </div>
+    <section class="card login-card">
+      <h2>Sign in to the workbench</h2>
+      <p class="muted">These accounts are for local training only.</p>
+      <form [formGroup]="loginForm" (ngSubmit)="signIn()">
+        <label
+          >Training account<select formControlName="username">
+            <option value="underwriter">Underwriter · all policies</option>
+            <option value="agent">Agent · own agency only</option>
+          </select></label
+        >
+        <label
+          >Password<input
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+        /></label>
+        <p class="muted">Both accounts use: <code>training123</code></p>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button class="primary" [disabled]="busy() || loginForm.invalid">
+          {{ busy() ? "Signing in…" : "Sign in" }}
+        </button>
+      </form>
+      <p class="muted">
+        Records survive restarts. You sign in again after a page reload;
+        passwords are kept only in memory.
+      </p>
+    </section>
+  </main>
+}

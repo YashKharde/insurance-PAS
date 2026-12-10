@@ -1,0 +1,60 @@
+<p class="eyebrow">COMMERCIAL LINES / TEAM BACKLOG</p>
+<h1>Practice sprint</h1>
+<p class="muted">
+  Your scope: feature work expected from a developer with 2–3 years of
+  experience.
+</p>
+@if (selected(); as story) {
+  <button (click)="selected.set(null)">Back to stories</button>
+  <section class="card story-detail">
+    <p class="eyebrow">
+      {{ story.id }} · {{ story.points }} points · {{ story.status }}
+    </p>
+    <h2>{{ story.title }}</h2>
+    <p>{{ story.request }}</p>
+    <h3>Acceptance criteria</h3>
+    <ol>
+      @for (item of story.acceptance; track item) {
+        <li>{{ item }}</li>
+      }
+    </ol>
+    <h3>Where to work</h3>
+    <p>{{ story.files }}</p>
+    <h3>Tests</h3>
+    <p>{{ story.tests }}</p>
+    <h3>Platform support</h3>
+    <p>{{ story.setup }}</p>
+    <h3>Out of scope</h3>
+    <p>{{ story.outOfScope }}</p>
+  </section>
+} @else {
+  <div class="note">
+    <b>Start with CL-241.</b> Take one ticket, clarify the rules, make a branch,
+    add tests, and open a PR for review. Later platform work is assigned to me,
+    not to you.
+  </div>
+  <div class="story-grid">
+    @for (story of stories; track story.id) {
+      <button class="card story" (click)="selected.set(story)">
+        <span class="eyebrow">{{ story.id }} · {{ story.points }} points</span>
+        <h2>{{ story.title }}</h2>
+        <p>{{ story.request }}</p>
+        <span class="pill" [class.warning]="story.status !== 'Ready'">{{
+          story.status
+        }}</span>
+      </button>
+    }
+  </div>
+}
+<section class="card">
+  <h2>Done means</h2>
+  <p>
+    Acceptance criteria pass. Tests cover success and failure. The PR explains
+    the change in a few lines and includes test results. New database fields use
+    a new migration.
+  </p>
+  <p class="muted">
+    Points compare effort; they are not a time commitment. Cache, Kafka and
+    service extraction are later phases.
+  </p>
+</section>

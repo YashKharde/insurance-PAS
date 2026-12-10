@@ -1,0 +1,9 @@
+node_modules/
+frontend/.angular/
+frontend/dist/
+backend/target/
+backend/data/
+*.log
+.idea/
+.vscode/
+dist/

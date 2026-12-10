@@ -1,0 +1,113 @@
+<a class="back" routerLink="/endorsements">Back to endorsements</a>
+@if (busy()) {
+  <p role="status">Working…</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="note" role="status">{{ message() }}</p>
+}
+@if (row(); as item) {
+  <div class="titlebar">
+    <div>
+      <p class="eyebrow">{{ item.policyId }}</p>
+      <h1>Coverage endorsement</h1>
+      <p class="identifier muted">{{ item.id }}</p>
+    </div>
+    <span class="pill">{{ item.status }}</span>
+  </div>
+  <div class="steps">
+    <span [class.current]="item.status === 'Draft'">Draft</span
+    ><span [class.current]="item.status === 'Rated'">Rated</span
+    ><span [class.current]="item.status === 'Issued'">Issued</span>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>Change summary</h2>
+      <dl>
+        <dt>Effective date</dt>
+        <dd>{{ item.effectiveDate }}</dd>
+        <dt>Coverage ID</dt>
+        <dd>{{ item.coverageId }}</dd>
+        <dt>Expected policy version</dt>
+        <dd>v{{ item.basePolicyVersion }}</dd>
+        <dt>Original limit</dt>
+        <dd>{{ item.oldLimit | currency }}</dd>
+        <dt>New limit</dt>
+        <dd>{{ item.newLimit | currency }}</dd>
+        @if (item.status !== "Draft") {
+          <dt>Annual adjustment</dt>
+          <dd>{{ item.annualDelta | currency }}</dd>
+          <dt>Prorated term adjustment</dt>
+          <dd>{{ item.termDelta | currency }}</dd>
+        }
+      </dl>
+      <div class="note">
+        Training rate: $1 per $100 of changed limit, prorated for remaining term
+        days. No taxes or fees.
+      </div>
+      <div class="actions">
+        <button
+          class="primary"
+          (click)="rate()"
+          [disabled]="busy() || item.status !== 'Draft'"
+        >
+          Rate endorsement</button
+        ><button
+          class="primary"
+          (click)="issue()"
+          [disabled]="
+            busy() ||
+            item.status !== 'Rated' ||
+            session.current()?.role !== 'Underwriter'
+          "
+        >
+          Issue endorsement
+        </button>
+      </div>
+      @if (session.current()?.role === "Agent") {
+        <p class="muted">An underwriter must issue this endorsement.</p>
+      }
+      <p>
+        <a [routerLink]="['/policies', item.policyId]"
+          >View policy and history</a
+        >
+      </p>
+      @if (item.status === "Issued") {
+        <a routerLink="/documents">Open document queue</a>
+      }
+    </section>
+    <div>
+      <section class="card">
+        <h2>What the backend does</h2>
+        <p>
+          The service checks the policy version and your access. One database
+          transaction saves the policy, history, endorsement, audit and document
+          job.
+        </p>
+        <p class="muted">
+          A failed write rolls everything back. Hibernate checks concurrent
+          changes using <code>&#64;Version</code>.
+        </p>
+      </section>
+      @if (
+        session.current()?.role === "Underwriter" && item.status !== "Issued"
+      ) {
+        <section class="card">
+          <h2>Conflict exercise</h2>
+          <p>
+            Simulate another underwriter updating this policy. Your draft will
+            then be stale.
+          </p>
+          <button (click)="simulateConflict()" [disabled]="busy()">
+            Simulate competing update
+          </button>
+          <p class="muted">
+            Recovery is intentionally unfinished. Take CL-252 to add it.
+          </p>
+        </section>
+      }
+    </div>
+  </div>
+}

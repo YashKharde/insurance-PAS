@@ -1,0 +1,95 @@
+<div class="titlebar">
+  <div>
+    <p class="eyebrow">COMMERCIAL LINES</p>
+    <h1>Policy workbench</h1>
+    <p class="muted">Find a policy and manage its next change.</p>
+  </div>
+  <a class="button" routerLink="/guide">Start guided walkthrough</a>
+</div>
+<div class="stats">
+  <div class="card stat">
+    <span>Matching policies</span><strong>{{ rows().length }}</strong
+    ><small>Within your account access</small>
+  </div>
+  <div class="card stat">
+    <span>Active annual premium</span
+    ><strong>{{ annualPremium() | currency }}</strong
+    ><small>Matching policies only</small>
+  </div>
+  <div class="card stat">
+    <span>Data source</span><strong class="text-stat">Spring Boot API</strong
+    ><small>Saved in H2, not browser storage</small>
+  </div>
+</div>
+<section class="card">
+  <h2>Policy portfolio</h2>
+  <form class="toolbar" [formGroup]="filters" (ngSubmit)="search()">
+    <input
+      type="search"
+      formControlName="query"
+      aria-label="Search policies"
+      placeholder="Insured name or policy number"
+    />
+    <select formControlName="product" aria-label="Product">
+      <option value="">All products</option>
+      <option>BOP</option>
+      <option>CPP</option>
+    </select>
+    <button class="primary" [disabled]="loading()">Search</button>
+  </form>
+  @if (loading()) {
+    <p role="status">Loading policies…</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (!loading() && !error()) {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Policy / insured</th>
+            <th>Product</th>
+            <th>Term</th>
+            <th>Annual premium</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (policy of rows(); track policy.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/policies', policy.id]">{{
+                  policy.insuredName
+                }}</a
+                ><small>{{ policy.id }} · {{ policy.city }}</small>
+              </td>
+              <td>{{ policy.product }}</td>
+              <td>
+                {{ policy.termStart
+                }}<small>to {{ policy.termEnd }} (exclusive)</small>
+              </td>
+              <td>{{ policy.annualPremium | currency }}</td>
+              <td>
+                <span
+                  class="pill"
+                  [class.warning]="policy.status === 'Expired'"
+                  >{{ policy.status }}</span
+                >
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No policies match these filters.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+<div class="note">
+  <b>First case:</b> Cedar & Stone Bakery wants to increase its business
+  personal property limit. Create a draft and check that the issued policy stays
+  unchanged until you issue.
+</div>

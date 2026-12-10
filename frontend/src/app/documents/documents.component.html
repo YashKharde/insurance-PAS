@@ -1,0 +1,80 @@
+<p class="eyebrow">DOWNSTREAM OPERATIONS</p>
+<h1>Document queue</h1>
+<p class="muted">
+  Jobs are stored in the database. Processing is manual for now.
+</p>
+<div class="note">
+  Kafka is a later story. Today, Process and Retry call a Spring service.
+  Simulate failure gives you a repeatable support case.
+</div>
+@if (busy()) {
+  <p role="status">Working…</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+<section class="card">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Policy / document</th>
+          <th>Status</th>
+          <th>Attempts</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (job of rows(); track job.id) {
+          <tr>
+            <td>
+              {{ job.policyId }} · v{{ job.policyVersion
+              }}<small class="identifier">{{ job.id }}</small>
+              @if (job.errorMessage) {
+                <small class="error">{{ job.errorMessage }}</small>
+              }
+            </td>
+            <td>
+              <span class="pill" [class.warning]="job.status === 'Failed'">{{
+                job.status
+              }}</span>
+            </td>
+            <td>{{ job.attempts }}</td>
+            <td>
+              <div class="actions">
+                @if (session.current()?.role === "Underwriter") {
+                  <button (click)="process(job)" [disabled]="busy()">
+                    {{
+                      job.status === "Ready"
+                        ? "Replay"
+                        : job.status === "Failed"
+                          ? "Retry"
+                          : "Process"
+                    }}
+                  </button>
+                  @if (job.status !== "Ready") {
+                    <button (click)="process(job, true)" [disabled]="busy()">
+                      Simulate failure
+                    </button>
+                  }
+                }
+                @if (job.status === "Ready") {
+                  <button (click)="download(job)">Download summary</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          @if (!busy()) {
+            <tr>
+              <td colspan="4">No document jobs yet.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
